@@ -48,11 +48,39 @@ empilement([H1|T1], [H|T], [H2|T2]) :-
 etat_initial([[0,0,0,0,0,0], L]) :-
     liste_des_disques(L).
 
-etat_initial([[0,0,0,0,0,0], []]).
+etat_final([[0,0,0,0,0,0], []]).
 
-arc([S1, L1], [S2, L2], [D, N]) :-
+% Si la surface est plane (on ne compte pas les différentes rotations)
+arc([[0,0,0,0,0,0], L1], [S2, L2], [D, 0]) :-
     member(D, L1),
+    disque(D, M),
     subtract(L1, [D], L2),
-    orienter(D, DR, N),
-    empilement(S1, DR, S2).
+    empilement([0,0,0,0,0,0], M, S2).
 
+% Si la surface n'est pas plane
+arc([S1, L1], [S2, L2], [D, N]) :-
+    S1 \= [0,0,0,0,0,0],
+    member(D, L1),
+    disque(D, M),
+    subtract(L1, [D], L2),
+    orienter(M, MR, N),
+    empilement(S1, MR, S2).
+
+
+solution(S) :-
+    etat_initial(E), etat_final(F),
+    parcours(E, F, [], CheminInverse),
+    reverse(CheminInverse, S).
+
+
+parcours(F, F, Acc, Acc).
+
+
+parcours(D, F, Acc, Chemin) :-
+    arc(D, E, Action),
+    parcours(E, F, [Action|Acc], Chemin).
+
+% Compte le nb de solutions existantes
+nb_solutions(N) :-
+    findall(1, solution(_), L), length(L,N).
+    % Pour chaque solution, on met un 1 dans une liste puis on cherche sa longueur
